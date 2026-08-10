@@ -1,27 +1,27 @@
-import Fastify from "fastify"
 import {
+	type ZodTypeProvider,
 	serializerCompiler,
 	validatorCompiler,
-	type ZodTypeProvider,
-} from "@fastify/type-provider-zod"
-import { buildApp } from "./app.ts"
-import { env } from "./env.ts"
+} from "@fastify/type-provider-zod";
+import Fastify from "fastify";
+import { buildApp } from "./app.ts";
+import { env } from "./env.ts";
 
 const app = Fastify({
 	logger: {
-		level: env.NODE_ENV === "production" ? "info" : "debug",
+		level: "info",
 	},
-}).withTypeProvider<ZodTypeProvider>()
+}).withTypeProvider<ZodTypeProvider>();
 
-app.setValidatorCompiler(validatorCompiler)
-app.setSerializerCompiler(serializerCompiler)
+app.setValidatorCompiler(validatorCompiler);
+app.setSerializerCompiler(serializerCompiler);
 
-await buildApp(app)
+await buildApp(app);
 
 try {
-	await app.listen({ port: env.PORT, host: "0.0.0.0" })
-	app.log.info(`OFX API running on port ${env.PORT}`)
+	await app.listen({ port: env.PORT, host: "0.0.0.0" });
+	app.log.info(`OFX API running on port ${env.PORT}`);
 } catch (err) {
-	app.log.error(err)
-	process.exit(1)
+	app.log.error(err);
+	process.exit(1);
 }

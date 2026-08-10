@@ -11,14 +11,6 @@ const ErrorSchema = z.object({
 });
 
 const plugin: FastifyPluginAsyncZod = async (app) => {
-	/**
-	 * POST /ofx/parse
-	 *
-	 * Aceita uma solicitação multipart/form-data com um único arquivo .ofx ou .qfx.
-	 * sob o nome do campo "file".
-	 *
-	 * Retorna os dados OFX normalizados em formato JSON.
-	 */
 	app.post(
 		"/ofx/parse",
 		{
@@ -82,48 +74,6 @@ const plugin: FastifyPluginAsyncZod = async (app) => {
 				return reply.code(422).send({
 					error: "PARSE_ERROR",
 					message: `Falha ao analisar o arquivo OFX: ${message}`,
-				});
-			}
-		},
-	);
-
-	/**
-	 * POST /ofx/parse/text
-	 *
-	 * Aceita conteúdo OFX bruto como texto simples no corpo da requisição.
-	 * Útil para testes sem a necessidade de enviar um arquivo.
-	 */
-	app.post(
-		"/ofx/parse/text",
-		{
-			schema: {
-				description:
-					"Analisa conteúdo OFX bruto enviado como texto simples. Útil para testes. Compatível com OFX 1.x e 2.x.",
-				tags: ["OFX"],
-				body: z.object({
-					content: z.string().min(1, "O conteúdo OFX não pode estar vazio."),
-				}),
-				response: {
-					200: OFXResponseSchema,
-					422: ErrorSchema,
-				},
-			},
-		},
-		async (request, reply) => {
-			const { content } = request.body;
-
-			try {
-				const result = service.parse(content);
-				return reply.code(200).send(result);
-			} catch (err) {
-				const message =
-					err instanceof Error ? err.message : "Erro de análise desconhecido";
-
-				request.log.error({ err }, "Falha ao analisar o conteúdo de texto OFX");
-
-				return reply.code(422).send({
-					error: "PARSE_ERROR",
-					message: `Falha ao analisar o conteúdo OFX: ${message}`,
 				});
 			}
 		},

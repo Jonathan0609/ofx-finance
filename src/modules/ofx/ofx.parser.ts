@@ -131,12 +131,6 @@ function extractCCStatements(
 		.map((s) => normalizeCCStatement(s!));
 }
 
-/**
- * OFX 2.x files encode the version inside the XML processing instruction:
- *   <?OFX OFXHEADER="200" VERSION="220" ... ?>
- * The ofx-js header object won't have VERSION set in this case,
- * so we extract it from the raw string as a fallback.
- */
 function extractXMLVersion(raw: string): string | undefined {
 	const match = raw.match(/<\?OFX[^>]*\bVERSION="(\d+)"/);
 	return match?.[1];
@@ -161,12 +155,7 @@ function buildHeader(
 	};
 }
 
-// ── Main export ───────────────────────────────────────────────────────────────
 
-/**
- * Parse a raw OFX string (supports OFX 1.x SGML and OFX 2.x XML)
- * and return a normalized {@link OFXResponse}.
- */
 export function parseOFX(raw: string): OFXResponse {
 	const format = detectOFXVersion(raw);
 	const parsed = parseStrict(raw);
@@ -174,13 +163,11 @@ export function parseOFX(raw: string): OFXResponse {
 
 	const header = buildHeader(parsed, format, raw);
 
-	// Financial institution from signon response
 	const fi = ofx.SIGNONMSGSRSV1?.SONRS?.FI;
 	const financialInstitution = fi
 		? { organization: fi.ORG, fid: fi.FID }
 		: undefined;
 
-	// ── Bank statements ────────────────────────────────────────────────────────
 	if (ofx.BANKMSGSRSV1) {
 		return {
 			header,
@@ -190,7 +177,6 @@ export function parseOFX(raw: string): OFXResponse {
 		};
 	}
 
-	// ── Credit card statements ─────────────────────────────────────────────────
 	if (ofx.CREDITCARDMSGSRSV1) {
 		return {
 			header,
@@ -200,7 +186,6 @@ export function parseOFX(raw: string): OFXResponse {
 		};
 	}
 
-	// ── Investment statements (basic support) ──────────────────────────────────
 	if (ofx.INVSTMTMSGSRSV1) {
 		const invResponses = ofx.INVSTMTMSGSRSV1.INVSTMTTRNRS;
 		const invList = invResponses

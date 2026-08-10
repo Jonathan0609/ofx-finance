@@ -1,10 +1,7 @@
 import { z } from "zod"
 
-// ── OFX header ────────────────────────────────────────────────────────────────
-
 export const OFXHeaderSchema = z.object({
 	ofxVersion: z.string(),
-	/** "SGML" for OFX 1.x, "XML" for OFX 2.x */
 	format: z.enum(["SGML", "XML"]),
 	security: z.string().optional(),
 	encoding: z.string().optional(),
@@ -13,16 +10,12 @@ export const OFXHeaderSchema = z.object({
 
 export type OFXHeader = z.infer<typeof OFXHeaderSchema>
 
-// ── Financial institution ────────────────────────────────────────────────────
-
 export const FinancialInstitutionSchema = z.object({
 	organization: z.string().optional(),
 	fid: z.string().optional(),
 })
 
 export type FinancialInstitution = z.infer<typeof FinancialInstitutionSchema>
-
-// ── Account info ──────────────────────────────────────────────────────────────
 
 export const AccountTypeSchema = z.enum([
 	"CHECKING",
@@ -43,16 +36,12 @@ export const AccountSchema = z.object({
 
 export type Account = z.infer<typeof AccountSchema>
 
-// ── Balance ───────────────────────────────────────────────────────────────────
-
 export const BalanceSchema = z.object({
 	amount: z.number(),
 	asOf: z.string(),
 })
 
 export type Balance = z.infer<typeof BalanceSchema>
-
-// ── Transaction ───────────────────────────────────────────────────────────────
 
 export const TransactionSchema = z.object({
 	fitId: z.string(),
@@ -67,8 +56,6 @@ export const TransactionSchema = z.object({
 
 export type Transaction = z.infer<typeof TransactionSchema>
 
-// ── Statement ─────────────────────────────────────────────────────────────────
-
 export const StatementSchema = z.object({
 	currency: z.string(),
 	account: AccountSchema,
@@ -80,8 +67,6 @@ export const StatementSchema = z.object({
 })
 
 export type Statement = z.infer<typeof StatementSchema>
-
-// ── Full parsed response ──────────────────────────────────────────────────────
 
 export const OFXResponseSchema = z.object({
 	header: OFXHeaderSchema,
